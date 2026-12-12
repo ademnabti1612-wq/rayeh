@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rayeh</title>
+<meta name="description" content="Rayeh is a working carpooling web app for trips between and within Algerian wilayas. Drivers publish journeys with validated prices, passengers search, reserve seats, pay a 50% deposit and get QR passports that drivers scan. It handles cancellations, replacement drivers, ratings, reports and emergency alerts, in a green mobile app design.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--g:#0F7B62;--g2:#0B5E4B;--gl:#E3F1EC;--d:#123B3A;--a:#E8A33D;--al:#FBEFD9;--bg:#F5F3EE;--mut:#5F6E6C;--line:#E4E1DA;--red:#C93C3C;--redl:#FBE6E4;--blue:#3B6FD6;--bluel:#E5EDFB}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#E9E6DF;color:var(--d);font:15px/1.45 Inter,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:480px;margin:0 auto;min-height:100vh;padding-top:env(safe-area-inset-top);background:var(--bg);display:flex;flex-direction:column;position:relative}
+h1,h2,h3,.brand{font-family:'Space Grotesk',Inter,sans-serif;margin:0;line-height:1.1}
+h1{font-size:26px}h2{font-size:20px}h3{font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+main{flex:1;padding:8px 18px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:12px;padding:16px 18px 6px}
+.top h2{flex:1}
+.ib{width:42px;height:42px;border-radius:13px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;flex:none;position:relative}
+.ib .bd{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:9px;background:var(--a)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:9px}
+.card.click{cursor:pointer}.card.click:hover{border-color:var(--g)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}
+.lbl{font-size:12px;font-weight:700;color:var(--g);margin-top:4px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
+input,select,textarea{height:48px;border-radius:13px;border:1.5px solid var(--line);background:#fff;padding:0 13px;font-size:16px;width:100%;color:var(--d)}
+textarea{height:90px;padding:12px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g)}
+.btn{min-height:50px;border-radius:15px;border:0;background:var(--g);color:#fff;font-weight:700;font-size:15px;cursor:pointer;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:focus-visible,.ib:focus-visible,.chipb:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.btn.o{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.btn.r{background:var(--red)}.btn.ro{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.btn.a{background:var(--a);color:var(--d)}.btn.gh{background:transparent;color:var(--mut)}
+.btn.s{min-height:40px;font-size:13px;border-radius:12px;padding:0 14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.w{width:100%}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--gl);color:var(--g);white-space:nowrap}
+.chip.a{background:var(--al);color:#94600F}.chip.r{background:var(--redl);color:var(--red)}.chip.b{background:var(--bluel);color:var(--blue)}.chip.n{background:#EEECE7;color:var(--mut)}
+.ban{border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+.ban.r{background:var(--redl);color:#8E2B2B}.ban.a{background:var(--al);color:#6F470B}.ban.g{background:var(--gl);color:var(--g2)}.ban.b{background:var(--bluel);color:#24489A}
+.price{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:20px;font-weight:700;color:var(--g);white-space:nowrap}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.hr{height:1px;background:var(--line)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--gl);color:var(--g);display:grid;place-items:center;font-weight:700;flex:none}
+.route{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;align-items:center}
+.dot{width:11px;height:11px;border-radius:50%;border:2.5px solid var(--g);background:#fff}
+.dot.e{background:var(--a);border-color:var(--a)}.dot.s{width:8px;height:8px;border-color:#9AA3A1;justify-self:center}
+.tabs{display:flex;background:#EAE7E0;border-radius:14px;padding:4px;gap:4px}
+.tabs button{flex:1;border:0;background:transparent;padding:9px 4px;border-radius:10px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--d);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+nav.bn{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 6px calc(14px + env(safe-area-inset-bottom));z-index:5}
+nav.bn button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#97A09E;cursor:pointer;padding:4px 0;position:relative}
+nav.bn button.on{color:var(--g)}
+nav.bn .bd{position:absolute;top:2px;right:calc(50% - 16px);width:8px;height:8px;border-radius:8px;background:var(--a)}
+svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.seats{display:flex;gap:8px;flex-wrap:wrap}
+.chipb{min-width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:700;cursor:pointer;padding:0 10px}
+.chipb.on{background:var(--g);border-color:var(--g);color:#fff}
+.chipb[disabled]{background:#EEECE7;color:#B5BCBA;border-color:#EEECE7;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--d);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:20;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.hero{background:var(--g);color:#fff;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.qrbox{display:grid;place-items:center;padding:14px;background:#fff;border-radius:14px}
+.pass{border-radius:22px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.pass .hd{background:var(--g);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px}
+.seg{display:flex;gap:4px}.seg div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.seg i{display:block;height:8px;border-radius:9px;background:var(--g);margin-bottom:3px}
+.check{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-size:14px}
+.check input{width:20px;height:20px;flex:none}
+.splash{flex:1;background:var(--g);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px;text-align:center}
+.timer{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:30px;font-weight:700;color:#94600F}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:14px}
+</style></head>
+<body>
+<div id="app">
+ <div class="splash">
+  <svg width="96" height="112" viewBox="0 0 120 140" aria-hidden="true"><path d="M60 136C60 136 6 84 6 56a54 54 0 01108 0c0 28-54 80-54 80z" fill="#fff"/><circle cx="60" cy="56" r="30" fill="#0F7B62"/><circle cx="60" cy="56" r="30" fill="none" stroke="#E8A33D" stroke-width="5" stroke-dasharray="6 6"/><path d="M46 56h26M62 45l11 11-11 11" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="brand" style="font-size:46px;font-weight:700">Rayeh</div>
+  <div style="font-size:22px;opacity:.9">رايح</div>
+  <div id="bootmsg" style="opacity:.8;font-size:14px">Connecting…</div>
+ </div>
+</div>
+<script src="qrcode.js"></script>
+<script src="jsqr.js"></script>
+<script>
+{
+// ---------- data ----------
+const W={"Adrar":[27.87,-0.29],"Chlef":[36.16,1.33],"Laghouat":[33.8,2.88],"Oum El Bouaghi":[35.88,7.11],"Batna":[35.56,6.17],"Béjaïa":[36.75,5.06],"Biskra":[34.85,5.73],"Béchar":[31.62,-2.22],"Blida":[36.47,2.83],"Bouira":[36.37,3.9],"Tamanrasset":[22.79,5.52],"Tébessa":[35.4,8.12],"Tlemcen":[34.88,-1.32],"Tiaret":[35.37,1.32],"Tizi Ouzou":[36.71,4.05],"Alger":[36.75,3.06],"Djelfa":[34.67,3.25],"Jijel":[36.82,5.77],"Sétif":[36.19,5.41],"Saïda":[34.83,0.15],"Skikda":[36.88,6.9],"Sidi Bel Abbès":[35.19,-0.63],"Annaba":[36.9,7.76],"Guelma":[36.46,7.43],"Constantine":[36.37,6.61],"Médéa":[36.26,2.75],"Mostaganem":[35.93,0.09],"M'Sila":[35.7,4.54],"Mascara":[35.4,0.14],"Ouargla":[31.95,5.33],"Oran":[35.7,-0.63],"El Bayadh":[33.68,1.02],"Illizi":[26.5,8.48],"Bordj Bou Arréridj":[36.07,4.76],"Boumerdès":[36.76,3.48],"El Tarf":[36.77,8.31],"Tindouf":[27.67,-8.15],"Tissemsilt":[35.61,1.81],"El Oued":[33.37,6.86],"Khenchela":[35.43,7.14],"Souk Ahras":[36.29,7.95],"Tipaza":[36.59,2.45],"Mila":[36.45,6.26],"Aïn Defla":[36.26,1.97],"Naâma":[33.27,-0.31],"Aïn Témouchent":[35.3,-1.14],"Ghardaïa":[32.49,3.67],"Relizane":[35.74,0.56]};
+const WN=Object.keys(W).sort((a,b)=>a.localeCompare(b));
+const COLS=['profiles','journeys','reservations','passports','tx','notifs','reports','ratings'];
+const S={};COLS.forEach(c=>S[c]={});
+const FORMS=new Set(['signup','publish','reserve','pay','rate','report','sos','home','scan','dcancel','cancelres']);
+let db=null,uid=null,isAdmin=false,loadedCols=new Set();
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let off=+ls.get('rayeh.off')||0;
+let pid=ls.get('rayeh.pid');
+let R={v:'accounts',p:{}},hist=[];
+const app=document.getElementById('app');
+
+// ---------- helpers ----------
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>Date.now()+off*3600e3;
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const tok=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')};
+const r10=n=>Math.round(n/10)*10;
+const DA=n=>Math.round(n).toLocaleString('fr-FR').replace(/\s/g,' ')+' DA';
+const rawkm=(a,b)=>{const[x1,y1]=W[a]||[0,0],[x2,y2]=W[b]||[0,0],R0=6371,dl=(x2-x1)*Math.PI/180,dn=(y2-y1)*Math.PI/180,h=Math.sin(dl/2)**2+Math.cos(x1*Math.PI/180)*Math.cos(x2*Math.PI/180)*Math.sin(dn/2)**2;return 2*R0*Math.asin(Math.sqrt(h))*1.25};
+const km=(a,b)=>a===b?25:Math.round(rawkm(a,b));
+const range=d=>[Math.max(100,r10(d*3)),Math.max(200,r10(d*7))];
+const pts=j=>[j.from.w,...(j.stops||[]),j.to.w];
+const cum=j=>{const p=pts(j),c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+km(p[i-1],p[i]));return c};
+const segPrice=(j,i,k)=>{const p=pts(j);if(i===0&&k===p.length-1)return j.price;const c=cum(j);return r10(j.price*(c[k]-c[i])/c[c.length-1])};
+const active=r=>r&&(r.status==='confirmed'||r.status==='cash payment');
+const resOf=jid=>Object.entries(S.reservations).filter(([,r])=>r.journeyId===jid);
+const usedAt=(jid,s)=>resOf(jid).reduce((t,[,r])=>active(r)&&r.fromIdx<=s&&s<r.toIdx?t+r.seats:t,0);
+const free=(j,jid,i,k)=>{let m=0;for(let s=i;s<k;s++)m=Math.max(m,usedAt(jid,s));return j.places-m};
+const takenSeats=(jid,i,k)=>{const t=new Set();resOf(jid).forEach(([,r])=>{if(active(r)&&r.fromIdx<k&&i<r.toIdx)(r.seatNos||[]).forEach(n=>t.add(n))});return t};
+const fd=s=>new Date(s).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fday=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const hoursTo=dep=>(new Date(dep).getTime()-now())/3600e3;
+const today=()=>{const d=new Date(now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(ds,n)=>{const d=new Date(ds+'T12:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayDiff=(a,b)=>Math.round((new Date(a+'T12:00')-new Date(b+'T12:00'))/864e5);
+const P=id=>S.profiles[id]||{};
+const nm=id=>P(id).name||'Unknown user';
+const ini=id=>nm(id).split(/\s+/).map(s=>s[0]||'').slice(0,2).join('').toUpperCase();
+const rating=id=>{const a=Object.values(S.ratings).filter(r=>r.about===id);return a.length?{avg:(a.reduce((t,r)=>t+r.score,0)/a.length).toFixed(1),n:a.length}:null};
+const stars=id=>{const r=rating(id);return r?`★ ${r.avg} (${r.n})`:'New'};
+const me=()=>S.profiles[pid];
+const balance=who=>Object.values(S.tx).filter(t=>t.who===who).reduce((s,t)=>s+t.amount,0);
+const luhn=n=>{let s=0,a=false;for(let i=n.length-1;i>=0;i--){let d=+n[i];if(a){d*=2;if(d>9)d-=9}s+=d;a=!a}return s%10===0};
+const statusChip=s=>({published:'<span class="chip">Published</span>',in_progress:'<span class="chip b">On the road</span>',completed:'<span class="chip n">Completed</span>',cancelled:'<span class="chip r">Cancelled</span>',seeking_replacement:'<span class="chip a">Finding replacement</span>',confirmed:'<span class="chip">Confirmed</span>','cash payment':'<span class="chip a">Cash payment</span>',generated:'<span class="chip n">Generated</span>',present:'<span class="chip">Present</span>',pending:'<span class="chip a">Pending</span>',verified:'<span class="chip r">Verified</span>',rejected:'<span class="chip n">Rejected</span>'}[s]||`<span class="chip n">${esc(s)}</span>`);
+const place=l=>esc(l.w)+(l.area?` <span class="mut sm">· ${esc(l.area)}</span>`:'');
+
+const IC={search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',back:'<path d="M15 18l-6-6 6-6"/>',ticket:'<path d="M3 8a2 2 0 002-2h14a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2H5a2 2 0 00-2-2v-2a2 2 0 000-4z"/>',qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',wallet:'<rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/>',swap:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5h.01"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
+
+let toastT;
+function toast(m){document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),3800)}
+
+// ---------- writes ----------
+const put=(c,id,d)=>db.doc(c+'/'+id).set(d);
+const upd=(c,id,d)=>db.doc(c+'/'+id).update(d);
+const notify=(to,text)=>put('notifs',nid(),{to,text,at:now(),read:false});
+const tx=(who,amount,kind,note,x={})=>amount?put('tx',nid(),{who,amount:Math.round(amount),kind,note,at:now(),...x}):null;
+
+// ---------- navigation ----------
+function go(v,p={},push=true){if(push&&R.v!==v){hist.push(R);try{history.pushState({r:1},'')}catch(e){}}R={v,p};render();window.scrollTo(0,0)}
+function back(){R=hist.pop()||{v:home(),p:{}};render()}
+const home=()=>me()?.role==='driver'?'dhome':'home';
+
+// ---------- layout ----------
+function top(t,opts={}){return `<div class="top">${opts.noback?'':`<button class="ib" data-a="back" aria-label="Back">${ic('back')}</button>`}<h2>${t}</h2>${opts.right||''}</div>`}
+function nav(){const m=me();if(!m)return'';const unread=Object.values(S.notifs).some(n=>n.to===pid&&!n.read);
+ const items=m.role==='driver'?[['dhome','home','Journeys'],['publish','plus','Publish'],['wallet','wallet','Wallet'],['notifs','bell','Alerts'],['profile','user','Profile']]:[['home','search','Search'],['trips','ticket','My trips'],['passports','qr','Passports'],['notifs','bell','Alerts'],['profile','user','Profile']];
+ return `<nav class="bn">${items.map(([v,i,l])=>`<button data-a="tab" data-v="${v}" class="${R.v===v?'on':''}">${ic(i)}${l}${v==='notifs'&&unread?'<span class="bd"></span>':''}</button>`).join('')}</nav>`}
+
+// ---------- views ----------
+const V={};
+
+V.accounts=()=>{
+ const mine=Object.entries(S.profiles).filter(([,p])=>p.ownerUid===uid||p.demo);
+ const card=([id,p])=>`<button class="card click" data-a="login" data-id="${esc(id)}" style="text-align:left;flex-direction:row;align-items:center;gap:12px"><div class="av">${esc(ini(id))}</div><div class="sp"><b>${esc(p.name)}</b><div class="sm mut">${p.role==='driver'?'Driver · '+esc(p.vehicle?.brand||''):'Passenger'} · ${esc(p.phone)}</div></div>${p.banned?'<span class="chip r">Banned</span>':p.demo?'<span class="chip n">Demo</span>':''}</button>`;
+ return `<div style="padding:30px 18px 8px;display:flex;flex-direction:column;gap:6px"><div class="row"><div class="av" style="background:var(--g);color:#fff">${ic('home')}</div><span class="brand" style="font-size:26px;font-weight:700">Rayeh</span></div><h1 style="margin-top:14px">Choose your account</h1><div class="mut">Pick a Rayeh profile on this phone or create a new one.</div></div>
+ <main>
+ ${mine.length?mine.map(card).join(''):'<div class="empty">No profile yet. Create one below.</div>'}
+ <div class="lbl">New account</div>
+ <div class="row"><button class="btn o sp" data-a="signup" data-r="passenger">${ic('user')} Passenger</button><button class="btn o sp" data-a="signup" data-r="driver">${ic('home')} Driver</button></div>
+ <button class="btn gh" data-a="nav" data-v="admin">${ic('shield')} Platform admin (moderation, revenue)</button><button class="btn gh" data-a="reset">Reset all data on this phone</button>
+ </main>`};
+
+V.signup=()=>{const d=R.p.r==='driver';
+ return top(d?'Driver sign-up':'Passenger sign-up')+`<main><form id="f" class="card" style="gap:12px">
+ <label class="f">Full name<input id="name" required autocomplete="name" placeholder="e.g. Amina Belkacem"></label>
+ <label class="f">National ID card number (18 digits)<input id="nin" required inputmode="numeric" placeholder="109988123456789012"></label>
+ <label class="f">Personal phone number<input id="phone" required inputmode="tel" placeholder="0661 22 45 78"></label>
+ ${d?`<div class="lbl">Vehicle (entered once)</div>
+ <label class="f">Plate number<input id="plate" required placeholder="01234-119-25"></label>
+ <div class="row"><label class="f sp">Type<select id="vtype"><option>Sedan</option><option>Hatchback</option><option>SUV</option><option>Minivan</option><option>Pickup</option></select></label>
+ <label class="f sp">Brand<input id="brand" required placeholder="Renault"></label></div>
+ <div class="row"><label class="f sp">Color<input id="color" required placeholder="Grey"></label>
+ <label class="f sp">Number of places<select id="vplaces">${[1,2,3,4,5,6,7,8].map(n=>`<option ${n===4?'selected':''}>${n}</option>`).join('')}</select></label></div>
+ <label class="f">Usual area (used for replacement requests)<select id="base">${WN.map(w=>`<option ${w==='Constantine'?'selected':''}>${esc(w)}</option>`).join('')}</select></label>`:''}
+ <div class="ban g">Your ID number identifies you on the platform; it is never shown to other users.</div>
+ <div id="err"></div>
+ <button class="btn">Create account</button></form></main>`};
+
+V.home=()=>{
+ const m=me(),t=today();
+ const mine=Object.entries(S.reservations).filter(([,r])=>r.passengerId===pid);
+ const up=mine.filter(([,r])=>{const j=S.journeys[r.journeyId];return active(r)&&j&&!['completed','cancelled'].includes(j.status)}).sort((a,b)=>(S.journeys[a[1].journeyId].dep>S.journeys[b[1].journeyId].dep?1:-1));
+ // book again
+ const seen=new Map();
+ mine.forEach(([,r])=>{const j=S.journeys[r.journeyId];if(!j)return;const q=pts(j),a=q[r.fromIdx],b=q[r.toIdx],key=j.driverId+'|'+a+'|'+b;if(!seen.has(key))seen.set(key,{j,a,b,seats:r.seats})});
+ const again=[];seen.forEach(({j,a,b,seats})=>{const nx=Object.entries(S.journeys).filter(([id,x])=>{if(x.status!=='published'||x.driverId!==j.driverId||hoursTo(x.dep)<=0||mine.some(([,r])=>r.journeyId===id&&active(r)))return false;const q=pts(x),i=q.indexOf(a),k=q.lastIndexOf(b);return i>-1&&k>i&&free(x,id,i,k)>=seats}).sort((m,n)=>m[1].dep.localeCompare(n[1].dep))[0];if(nx){const q=pts(nx[1]);again.push({id:nx[0],x:nx[1],a,b,i:q.indexOf(a),k:q.lastIndexOf(b),seats})}});
+ const unread=Object.values(S.notifs).some(n=>n.to===pid&&!n.read);
+ const f=R.p.from||'Constantine',to=R.p.to||'Alger';
+ return `<div class="top"><div class="sp"><div class="mut sm">Hello,</div><h2>${esc(m.name.split(' ')[0])}</h2></div><button class="ib" data-a="tab" data-v="notifs" aria-label="Notifications">${ic('bell')}${unread?'<span class="bd"></span>':''}</button></div><main>
+ <form id="f" class="card" style="gap:10px"><div class="lbl" style="margin:0">Search a journey</div>
+ <label class="f">From<select id="sf">${WN.map(w=>`<option ${w===f?'selected':''}>${esc(w)}</option>`).join('')}</select></label>
+ <div class="row" style="justify-content:flex-end;margin:-6px 0"><button type="button" class="btn gh s" data-a="swap">${ic('swap')} Swap</button></div>
+ <label class="f">To<select id="st">${WN.map(w=>`<option ${w===to?'selected':''}>${esc(w)}</option>`).join('')}</select></label>
+ <label class="f">Date<input type="date" id="sd" value="${esc(R.p.date||t)}" min="${t}"></label>
+ <button class="btn">${ic('search')} Search journeys</button></form>
+ ${again.length?`<div class="lbl">Book again</div>`+again.slice(0,3).map(a=>`<div class="card row" style="flex-direction:row"><div class="sp"><b>${esc(a.a)} → ${esc(a.b)}</b><div class="sm mut">${esc(fd(a.x.dep))} · ${esc(nm(a.x.driverId))} · ${a.seats} place${a.seats>1?'s':''}</div></div><button class="btn s" data-a="rebook" data-id="${esc(a.id)}" data-i="${a.i}" data-k="${a.k}" data-n="${a.seats}">Rebook</button></div>`).join(''):''}
+ <div class="lbl">Upcoming trips</div>
+ ${up.length?up.map(([id,r])=>resCard(id,r)).join(''):'<div class="empty">No upcoming trip. Search above to reserve a place.</div>'}
+ </main>`};
+
+function resCard(id,r){const j=S.journeys[r.journeyId]||{from:{},to:{}};const p=pts(j);
+ return `<button class="card click" data-a="nav" data-v="resdetail" data-id="${esc(id)}" style="text-align:left"><div class="row"><b>${esc(p[r.fromIdx])} → ${esc(p[r.toIdx])}</b><span class="sp"></span>${statusChip(r.status)}</div><div class="sm mut">${esc(fd(j.dep))} · ${r.seats} place${r.seats>1?'s':''} · ${esc(nm(j.driverId))}</div>${j.status==='seeking_replacement'?'<div class="sm" style="color:#94600F">Driver cancelled: looking for a replacement driver</div>':''}</button>`}
+
+function search(f,t,date){
+ const out={exact:[],near:[],stop:[]};
+ for(const[id,j]of Object.entries(S.journeys)){
+  if(j.status!=='published'||hoursTo(j.dep)<-0.08)continue;
+  const p=pts(j),d=j.dep.slice(0,10),dd=Math.abs(dayDiff(d,date)),last=p.length-1;
+  const fi=p.indexOf(f),ti=p.lastIndexOf(t);
+  if(fi>-1&&ti>fi){
+   if(free(j,id,fi,ti)<1)continue;
+   if(dd===0){(fi===0&&ti===last?out.exact:out.stop).push({id,j,i:fi,k:ti});continue}
+   if(dd<=1){out.near.push({id,j,i:fi,k:ti,why:'Same route, '+(dayDiff(d,date)<0?'day before':'day after')});continue}
+  }
+  if(dd<=1&&rawkm(p[0],f)<=100&&rawkm(p[last],t)<=100&&!(p[0]===f&&p[last]===t)&&free(j,id,0,last)>0)
+   out.near.push({id,j,i:0,k:last,why:'Close start or end point'});
+ }
+ Object.values(out).forEach(a=>a.sort((x,y)=>x.j.dep>y.j.dep?1:-1));return out}
+
+function jCard(o){const{id,j,i,k}=o,p=pts(j);const fr=free(j,id,i,k);const v=P(j.driverId).vehicle||{};
+ return `<button class="card click" data-a="nav" data-v="journey" data-id="${esc(id)}" data-i="${i}" data-k="${k}" style="text-align:left">
+ ${o.why?`<span class="chip b" style="align-self:flex-start">${esc(o.why)}</span>`:''}
+ <div class="row"><div class="route sp"><span class="dot"></span><span><b>${esc(new Date(j.dep).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}</b> ${place(i===0?j.from:{w:p[i]})}</span>${i>0||k<p.length-1?'<span class="dot s"></span><span class="sm mut">Part of '+esc(j.from.w)+' → '+esc(j.to.w)+'</span>':''}<span class="dot e"></span><span>${place(k===p.length-1?j.to:{w:p[k]})}</span></div>
+ <div style="text-align:right"><div class="price">${DA(segPrice(j,i,k))}</div><div class="xs mut">per place</div></div></div>
+ <div class="hr"></div><div class="row"><div class="av" style="width:36px;height:36px;font-size:13px">${esc(ini(j.driverId))}</div><div class="sp"><b class="sm">${esc(nm(j.driverId))}</b> <span class="xs mut">${esc(stars(j.driverId))}</span><div class="xs mut">${esc(fd(j.dep))} · ${esc(v.brand||'')} ${esc(v.color||'')}</div></div><span class="chip ${fr<2?'a':''}">${fr} left</span></div></button>`}
+
+V.results=()=>{const{from,to,date}=R.p;const res=search(from,to,date);const tab=R.p.tab||'exact';
+ const L={exact:'Exact',near:'Nearby',stop:'With stopover'};
+ return top(`${esc(from)} → ${esc(to)}`)+`<main><div class="mut sm" style="margin-top:-6px">${esc(fday(date))}</div>
+ <div class="tabs">${Object.keys(L).map(t=>`<button data-a="rtab" data-t="${t}" class="${tab===t?'on':''}">${L[t]} (${res[t].length})</button>`).join('')}</div>
+ ${res[tab].length?res[tab].map(jCard).join(''):`<div class="empty">No ${L[tab].toLowerCase()} journey for this search.${tab==='exact'&&(res.near.length||res.stop.length)?' Check the other tabs.':''}</div>`}</main>`};
+
+V.journey=()=>{const id=R.p.id,j=S.journeys[id];if(!j)return top('Journey')+'<main><div class="empty">This journey no longer exists.</div></main>';
+ const p=pts(j),i=+R.p.i||0,k=R.p.k!=null?+R.p.k:p.length-1,v=P(j.driverId).vehicle||{},c=cum(j);
+ const fr=free(j,id,i,k),m=me();
+ return top('Journey details')+`<main>
+ <div class="card"><div class="row"><b>${esc(fd(j.dep))}</b><span class="sp"></span>${statusChip(j.status)}</div>
+ <div class="route">${p.map((w,x)=>`<span class="dot ${x===p.length-1?'e':x>0?'s':''}"></span><span class="${x>=i&&x<=k?'':'mut'}">${x===0?place(j.from):x===p.length-1?place(j.to):esc(w)+' <span class="xs mut">stop on route</span>'} <span class="xs mut">${c[x]} km</span>${x===i?' <span class="chip">Pick-up</span>':''}${x===k?' <span class="chip a">Drop-off</span>':''}</span>`).join('')}</div></div>
+ <div class="card" style="flex-direction:row;align-items:center"><div class="av">${esc(ini(j.driverId))}</div><div class="sp"><b>${esc(nm(j.driverId))}</b><div class="sm mut">${esc(stars(j.driverId))}</div></div><div class="sm" style="text-align:right"><b>${esc(v.brand)} · ${esc(v.type)}</b><div class="mut">${esc(v.color)} · ${esc(v.plate)}</div></div></div>
+ ${p.length>2?`<div class="card"><b class="sm">Places free per segment</b><div class="seg">${p.slice(0,-1).map((w,s)=>{const f=j.places-usedAt(id,s);return `<div><i style="background:${f<1?'#D7D4CC':f<2?'var(--a)':'var(--g)'}"></i>${esc(w.slice(0,4))}→${esc(p[s+1].slice(0,4))} · ${f}</div>`}).join('')}</div>
+ <label class="f">Change where you get on / off<div class="row"><select id="ji">${p.slice(0,-1).map((w,x)=>`<option value="${x}" ${x===i?'selected':''}>${esc(w)}</option>`).join('')}</select><select id="jk">${p.slice(1).map((w,x)=>`<option value="${x+1}" ${x+1===k?'selected':''}>${esc(w)}</option>`).join('')}</select></div></label></div>`:''}
+ <div class="card"><div class="kv"><span class="mut">Price for this trip</span><b>${DA(segPrice(j,i,k))} / place</b></div><div class="kv"><span class="mut">Places available</span><b>${fr}</b></div>${i>0||k<p.length-1?'<div class="xs mut">Stopover price is proportional to the distance travelled ('+(c[k]-c[i])+' of '+c[c.length-1]+' km).</div>':''}</div>
+ ${m.banned?'<div class="ban r">Your account is banned: you cannot make reservations.</div>':j.driverId===pid?'':`<button class="btn" data-a="toreserve" ${fr<1||j.status!=='published'?'disabled':''}>Reserve places</button>`}
+ </main>`};
+
+V.reserve=()=>{const{id,i,k}=R.p,j=S.journeys[id];const p=pts(j),fr=free(j,id,i,k);const n=Math.min(R.p.n||1,fr);
+ const series=j.seriesId?Object.entries(S.journeys).filter(([x,o])=>x!==id&&o.seriesId===j.seriesId&&o.status==='published'&&hoursTo(o.dep)>0&&free(o,x,i,k)>=n).sort((a,b)=>a[1].dep>b[1].dep?1:-1):[];
+ const h=hoursTo(j.dep),m=me();
+ return top('Reserve places')+`<main>
+ <div class="card"><b>${esc(p[i])} → ${esc(p[k])}</b><div class="sm mut">${esc(fd(j.dep))} · ${esc(nm(j.driverId))}</div></div>
+ <div class="card"><div class="lbl" style="margin:0">Number of places</div><div class="seats">${Array.from({length:fr},(_,x)=>`<button class="chipb ${x+1===n?'on':''}" data-a="setn" data-n="${x+1}">${x+1}</button>`).join('')}</div>
+ <div class="xs mut">All the places stay under your account; companions are not named.</div></div>
+ ${series.length?`<div class="card"><div class="lbl" style="margin:0">Recurring reservation</div><div class="sm mut">The driver repeats this journey. Add other dates: one reservation per journey, grouped together, each with its own payment, passports and cancellation.</div>
+ <div class="row"><button class="btn o s" data-a="week">Whole week</button><button class="btn gh s" data-a="nonerec">None</button></div>
+ ${series.map(([x,o])=>`<label class="check"><input type="checkbox" class="rec" value="${esc(x)}">${esc(fd(o.dep))}</label>`).join('')}</div>`:''}
+ ${m.coupons>0?`<label class="check"><input type="checkbox" id="coupon"> Use my 30% coupon (${m.coupons} available)</label>`:''}
+ <div class="card"><div class="lbl" style="margin:0">Payment</div>
+ <label class="check"><input type="radio" name="pm" value="card" checked> Pay a 50% deposit now by bank card</label>
+ <label class="check" style="${h<0.25?'':'opacity:.5'}"><input type="radio" name="pm" value="cash" ${h<0.25?'':'disabled'}> Pay the whole price in cash to the driver ${h<0.25?'':'<span class="xs mut">(only when departure is in less than 15 min)</span>'}</label></div>
+ <div class="card"><div class="kv"><span>${n} × ${DA(segPrice(j,i,k))}</span><b class="price" id="tot">${DA(n*segPrice(j,i,k))}</b></div><div class="xs mut">Free cancellation 48 h or more before departure.</div></div>
+ <button class="btn" data-a="topay">Continue</button></main>`};
+
+V.pay=()=>{const d=R.p.d;const rest=d.mode==='rest';
+ return top(rest?'Pay the remaining 50%':'Card payment')+`<main>
+ <div class="card"><div class="kv"><span class="mut">${rest?'Remaining amount':'Deposit (50%)'}${d.count>1?' for '+d.count+' journeys':''}</span><b class="price">${DA(d.amount)}</b></div><div class="kv sm"><span class="mut">Merchant</span><span>Rayeh</span></div></div>
+ <form id="f" class="card" style="gap:12px">
+ <label class="f">Card number (CIB / Edahabia)<input id="cn" inputmode="numeric" autocomplete="cc-number" placeholder="6280 0000 0000 0000" required></label>
+ <div class="row"><label class="f sp">Expiry (MM/YY)<input id="ce" placeholder="08/28" required></label><label class="f sp">CVV2<input id="cv" inputmode="numeric" maxlength="4" placeholder="123" required></label></div>
+ <div id="err"></div>
+ <button class="btn" id="paybtn">Pay ${DA(d.amount)}</button>
+ <div class="xs mut">Test mode: no real money moves. Use any valid card number such as 4242 4242 4242 4242; a number ending in 0000 is refused by the bank.</div>
+ </form>
+ ${rest?`<button class="btn o" data-a="restcash">I'll pay ${DA(d.amount)} in cash to the driver</button>`:''}</main>`};
+
+V.done=()=>top('Reservation confirmed',{noback:true})+`<main style="align-items:center;text-align:center;padding-top:20px">
+ <div style="width:96px;height:96px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center"><svg class="i" style="width:46px;height:46px;stroke-width:3" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div>
+ <h1>${R.p.cash?'Reservation recorded':'Reservation confirmed'}</h1><p class="mut">${R.p.count>1?R.p.count+' reservations were created and grouped. ':''}${R.p.cash?'Status: cash payment. Pay the driver at departure.':'Deposit received. The driver has been notified.'} Your digital passports are ready.</p>
+ <button class="btn w" data-a="tab" data-v="passports">${ic('qr')} View my passports</button><button class="btn gh w" data-a="tab" data-v="home">Back to home</button></main>`;
+
+V.trips=()=>{const tab=R.p.tab||'up';const mine=Object.entries(S.reservations).filter(([,r])=>r.passengerId===pid);
+ const cat=r=>{const j=S.journeys[r.journeyId]||{};if(!active(r))return'can';return j.status==='completed'?'past':j.status==='cancelled'?'can':'up'};
+ const L={up:'Upcoming',past:'Past',can:'Cancelled'};const list=mine.filter(([,r])=>cat(r)===tab).sort((a,b)=>(S.journeys[b[1].journeyId]?.dep||'')>(S.journeys[a[1].journeyId]?.dep||'')?1:-1);
+ return top('My trips',{noback:true})+`<main><div class="tabs">${Object.keys(L).map(t=>`<button data-a="ttab" data-t="${t}" class="${tab===t?'on':''}">${L[t]}</button>`).join('')}</div>
+ ${list.length?list.map(([id,r])=>resCard(id,r)).join(''):'<div class="empty">Nothing here yet.</div>'}</main>`};
+
+V.resdetail=()=>{const id=R.p.id,r=S.reservations[id];if(!r)return top('Reservation')+'<main></main>';const j=S.journeys[r.journeyId],p=pts(j),h=hoursTo(j.dep);
+ const canCancel=active(r)&&['published','seeking_replacement'].includes(j.status)&&h>0;
+ const done=j.status==='completed'&&active(r);
+ const rated=Object.values(S.ratings).some(x=>x.by===pid&&x.journeyId===r.journeyId);
+ return top('Reservation')+`<main>
+ <div class="card"><div class="row"><b>${esc(p[r.fromIdx])} → ${esc(p[r.toIdx])}</b><span class="sp"></span>${statusChip(active(r)?r.status:'cancelled')}</div><div class="sm mut">${esc(fd(j.dep))} · journey ${statusChip(j.status)}</div>
+ <div class="kv"><span class="mut">Driver</span><b>${esc(nm(j.driverId))} · ${esc(P(j.driverId).phone)}</b></div>
+ <div class="kv"><span class="mut">Vehicle</span><span>${esc(P(j.driverId).vehicle?.brand)} · ${esc(P(j.driverId).vehicle?.plate)}</span></div>
+ <div class="kv"><span class="mut">Seats</span><b>${(r.seatNos||[]).join(', ')}</b></div>
+ <div class="hr"></div><div class="kv"><span class="mut">Total</span><b>${DA(r.total)}</b></div><div class="kv"><span class="mut">Paid by card</span><b>${DA(r.paid)}</b></div>
+ ${active(r)&&r.paid<r.total?`<div class="kv"><span class="mut">${r.restMode==='cash'?'To pay in cash to driver':'Remaining before departure'}</span><b>${DA(r.total-r.paid)}</b></div>`:''}
+ ${r.refundNote?`<div class="ban g">${esc(r.refundNote)}</div>`:''}</div>
+ ${active(r)&&r.status==='confirmed'&&r.paid<r.total&&!r.restMode&&['published','seeking_replacement','in_progress'].includes(j.status)?`<button class="btn a" data-a="payrest" data-id="${esc(id)}">Pay the remaining ${DA(r.total-r.paid)}</button>`:''}
+ ${active(r)&&j.status!=='cancelled'?`<button class="btn o" data-a="tab" data-v="passports">${ic('qr')} Show my passports</button>`:''}
+ ${done&&!rated?`<button class="btn" data-a="nav" data-v="rate" data-j="${esc(r.journeyId)}" data-u="${esc(j.driverId)}">Rate the driver</button>`:''}
+ ${active(r)&&['in_progress','completed'].includes(j.status)?`<button class="btn gh" data-a="nav" data-v="report" data-j="${esc(r.journeyId)}" data-u="${esc(j.driverId)}">${ic('flag')} Report the driver</button>`:''}
+ ${active(r)&&j.status==='in_progress'?`<button class="btn r" data-a="nav" data-v="sos" data-j="${esc(r.journeyId)}" data-u="${esc(j.driverId)}">${ic('alert')} Emergency report</button>`:''}
+ ${canCancel?`<button class="btn ro" data-a="nav" data-v="cancelres" data-id="${esc(id)}">Cancel reservation</button>`:''}
+ </main>`};
+
+V.cancelres=()=>{const id=R.p.id,r=S.reservations[id],j=S.journeys[r.journeyId],h=hoursTo(j.dep);
+ const msg=r.status==='cash payment'?'This reservation is in cash: no deposit was paid, so nothing is refunded.':h>=48?`Departure in ${Math.floor(h)} h (48 h or more): you get back everything you paid by card, ${DA(r.paid)}.`:`Departure in ${Math.max(0,Math.floor(h))} h (less than 48 h): the cancellation is accepted but the deposit of ${DA(r.deposit)} is not refunded${r.paid>r.deposit?` (the ${DA(r.paid-r.deposit)} paid after it is refunded)`:''}. If another passenger takes your freed place, the deposit is returned to you.`;
+ return top('Cancel reservation')+`<main><div class="card"><b>${esc(pts(j)[r.fromIdx])} → ${esc(pts(j)[r.toIdx])}</b><div class="sm mut">${esc(fd(j.dep))} · ${r.seats} place(s)</div></div>
+ <div class="ban ${h>=48?'g':'a'}">${esc(msg)}</div><div class="sm mut">Your ${r.seats} passport(s) will be set to “cancelled”.</div>
+ <button class="btn r" data-a="docancel" data-id="${esc(id)}">Confirm cancellation</button><button class="btn gh" data-a="back">Keep my reservation</button></main>`};
+
+V.passports=()=>{const list=Object.entries(S.passports).filter(([,x])=>{const r=S.reservations[x.resId];const j=S.journeys[x.journeyId];return r&&r.passengerId===pid&&x.status!=='cancelled'&&j&&j.status!=='cancelled'}).sort((a,b)=>S.journeys[a[1].journeyId].dep.localeCompare(S.journeys[b[1].journeyId].dep)||a[1].seatNo-b[1].seatNo);
+ return top('Digital passports',{noback:true})+`<main>${list.length?list.map(([t,x])=>{const j=S.journeys[x.journeyId],r=S.reservations[x.resId],p=pts(j);return `<div class="pass"><div class="hd"><div class="sp"><div class="xs" style="opacity:.75">RAYEH PASSPORT</div><b>${esc(p[r.fromIdx])} → ${esc(p[r.toIdx])}</b></div><div style="text-align:right"><div class="xs" style="opacity:.75">SEAT</div><b style="font-size:22px">${x.seatNo}</b></div></div>
+ <div class="qrbox"><div class="qr" data-t="${esc(t)}"></div><div class="row" style="margin-top:10px">${statusChip(x.status)}<span class="xs mut">Code ${esc(t.slice(0,8).toUpperCase())}</span></div></div>
+ <div style="padding:12px 18px;border-top:2px dashed var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px" class="sm"><div><div class="mut xs">Booker</div><b>${esc(nm(r.passengerId))}</b></div><div><div class="mut xs">Departure</div><b>${esc(fd(j.dep))}</b></div><div><div class="mut xs">Driver</div><b>${esc(nm(j.driverId))}</b></div><div><div class="mut xs">Vehicle</div><b>${esc(P(j.driverId).vehicle?.plate)}</b></div></div></div>`}).join('')+'<div class="xs mut" style="text-align:center">The QR holds a random token only, no personal data. Show it to the driver at departure or at your stop.</div>':'<div class="empty">No passport yet. Passports appear after a confirmed or cash reservation.</div>'}</main>`};
+
+V.notifs=()=>{const l=Object.entries(S.notifs).filter(([,n])=>n.to===pid).sort((a,b)=>b[1].at-a[1].at);
+ return top('Notifications',{noback:true,right:l.some(([,n])=>!n.read)?'<button class="btn gh s" data-a="readall">Mark all read</button>':''})+`<main>${l.length?l.map(([,n])=>`<div class="card" style="${n.read?'':'border-left:4px solid var(--g)'}"><div class="sm">${esc(n.text)}</div><div class="xs mut">${esc(new Date(n.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</div></div>`).join(''):'<div class="empty">No notifications.</div>'}</main>`};
+
+V.profile=()=>{const m=me(),r=rating(pid);const rep=Object.values(S.reports).filter(x=>x.about===pid);const mine=Object.values(S.reports).filter(x=>x.by===pid);
+ return top('Profile',{noback:true})+`<main>
+ <div class="card" style="flex-direction:row;align-items:center;gap:14px"><div class="av" style="width:60px;height:60px;font-size:20px">${esc(ini(pid))}</div><div class="sp"><h3>${esc(m.name)}</h3><div class="sm mut">${m.role==='driver'?'Driver':'Passenger'} · ${esc(m.phone)}</div><div class="row" style="margin-top:6px"><span class="chip">${r?'★ '+r.avg+' · '+r.n+' ratings':'No rating yet'}</span>${m.banned?'<span class="chip r">Banned</span>':''}</div></div></div>
+ ${m.role==='driver'?`<div class="card"><b>Vehicle</b><div class="sm">${esc(m.vehicle.brand)} ${esc(m.vehicle.type)} · ${esc(m.vehicle.color)} · ${esc(m.vehicle.plate)} · ${m.vehicle.places} places</div></div>`:''}
+ ${m.coupons>0?`<div class="ban a"><b>${m.coupons} coupon(s) of 30%</b> for your next trips (from driver cancellations).</div>`:''}
+ <div class="card"><b>Reports</b><div class="sm mut">About you: ${rep.filter(x=>x.status==='verified').length} verified, ${rep.filter(x=>x.status==='pending').length} pending. 3 verified reports lead to a ban.</div><div class="sm mut">Sent by you: ${mine.length} (${mine.filter(x=>x.status==='pending').length} pending)</div></div>
+ <div class="card"><b>Demo clock</b><div class="sm mut">Move this device's clock forward to try the 48 h, 24 h and 15 min rules. Current: ${off?'+'+off+' h':'real time'} (${esc(new Date(now()).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}).</div>
+ <div class="row"><button class="btn o s" data-a="clk" data-h="1">+1 h</button><button class="btn o s" data-a="clk" data-h="24">+24 h</button><button class="btn o s" data-a="clk" data-h="0">Reset</button></div></div>
+ ${isAdmin?`<button class="btn o" data-a="nav" data-v="admin">${ic('shield')} Platform admin</button>`:''}
+ <button class="btn gh" data-a="logout">Switch account / log out</button></main>`};
+
+// ---------- driver ----------
+V.dhome=()=>{const m=me();const js=Object.entries(S.journeys).filter(([,j])=>j.driverId===pid).sort((a,b)=>a[1].dep>b[1].dep?1:-1);
+ const offers=Object.entries(S.journeys).filter(([,j])=>j.status==='seeking_replacement'&&j.repl&&j.repl.cands[j.repl.idx]===pid);
+ const up=js.filter(([,j])=>['published','in_progress','seeking_replacement'].includes(j.status)),past=js.filter(([,j])=>!['published','in_progress','seeking_replacement'].includes(j.status)).reverse();
+ return `<div class="top"><div class="av">${esc(ini(pid))}</div><div class="sp"><div class="mut sm">Driver</div><h2>${esc(m.name)}</h2></div><span class="chip">${esc(stars(pid))}</span></div><main>
+ <div class="hero"><div class="sm" style="opacity:.8">Next transfer (your 90% share, minus cash debts and penalties)</div><div class="brand" style="font-size:30px;font-weight:700">${DA(balance(pid))}</div></div>
+ ${m.banned?'<div class="ban r">Your account is banned.</div>':''}
+ ${offers.map(([id,j])=>{const seats=resOf(id).reduce((t,[,r])=>active(r)?t+r.seats:t,0);return `<div class="card" style="border:2px solid var(--a)"><span class="chip a" style="align-self:flex-start">Replacement request</span><b>${esc(j.from.w)} → ${esc(j.to.w)}</b><div class="sm mut">${esc(fd(j.dep))} · ${seats} passenger place(s) already paid · ${DA(j.price)} / place</div><div class="sm">A driver cancelled. You were chosen because you are available, have enough places and are near the start point.</div><div class="row"><button class="btn o s sp" data-a="decline" data-id="${esc(id)}">Decline</button><button class="btn s sp" data-a="accept" data-id="${esc(id)}">Accept journey</button></div></div>`}).join('')}
+ <div class="row"><div class="lbl">My journeys</div><span class="sp"></span><button class="btn s" data-a="tab" data-v="publish">${ic('plus')} Publish</button></div>
+ ${up.length?up.map(([id,j])=>dCard(id,j)).join(''):'<div class="empty">No upcoming journey. Publish one.</div>'}
+ ${past.length?'<div class="lbl">History</div>'+past.slice(0,8).map(([id,j])=>dCard(id,j)).join(''):''}</main>`};
+function dCard(id,j){const b=resOf(id).reduce((t,[,r])=>active(r)?t+r.seats:t,0);return `<button class="card click" data-a="nav" data-v="djourney" data-id="${esc(id)}" style="text-align:left"><div class="row"><b>${esc(j.from.w)} → ${esc(j.to.w)}</b><span class="sp"></span>${statusChip(j.status)}</div><div class="sm mut">${esc(fd(j.dep))} · ${DA(j.price)} / place · ${b} reserved${j.stops?.length?' · via '+j.stops.map(esc).join(', '):''}</div></button>`}
+
+V.publish=()=>{const m=me(),v=m.vehicle,t=today();const e=R.p.e||{};
+ if(m.banned)return top('Publish a journey',{noback:true})+'<main><div class="ban r">Your account is banned.</div></main>';
+ const sel=(id,val,blank)=>`<select id="${id}">${blank?'<option value="">— none —</option>':''}${WN.map(w=>`<option ${w===val?'selected':''}>${esc(w)}</option>`).join('')}</select>`;
+ return top('Publish a journey',{noback:true})+`<main><form id="f" class="card" style="gap:12px">
+ <label class="f">Start point (wilaya)${sel('pf',e.pf||m.base||'Constantine')}</label><input id="pfa" placeholder="Area / meeting point (optional), e.g. Ali Mendjeli" value="${esc(e.pfa||'')}">
+ <label class="f">End point (wilaya)${sel('pt',e.pt||'Alger')}</label><input id="pta" placeholder="Area / drop-off point (optional)" value="${esc(e.pta||'')}">
+ <label class="f">Stops on the route, in order (optional)<div class="row">${sel('s1',e.s1,1)}${sel('s2',e.s2,1)}${sel('s3',e.s3,1)}</div></label>
+ <div class="row"><label class="f sp">Date<input type="date" id="pd" min="${t}" value="${esc(e.pd||addDays(t,1))}"></label><label class="f sp">Departure time<input type="time" id="ph" value="${esc(e.ph||'07:00')}"></label></div>
+ <label class="f">Places offered (your vehicle has ${v.places})<select id="pp">${Array.from({length:v.places},(_,x)=>`<option ${x+1===(+e.pp||v.places)?'selected':''}>${x+1}</option>`).join('')}</select></label>
+ <label class="f">Proposed price per place (DA)<input id="pr" inputmode="numeric" required value="${esc(e.pr||'')}" placeholder="e.g. 2400"></label>
+ <div id="hint" class="xs mut"></div><div id="err"></div>
+ <label class="check"><input type="checkbox" id="rep" ${e.rep?'checked':''}> Repeat this journey on other days</label>
+ <div id="repdays" class="seats"></div>
+ <button class="btn">Publish journey</button></form></main>`};
+
+V.djourney=()=>{const id=R.p.id,j=S.journeys[id];if(!j)return top('Journey')+'<main></main>';const p=pts(j);
+ const rs=resOf(id).filter(([,r])=>active(r));const ps=Object.entries(S.passports).filter(([,x])=>x.journeyId===id&&x.status!=='cancelled');
+ const mine=j.driverId===pid,live=['published','in_progress'].includes(j.status);
+ const w=R.p.wait?Math.max(0,300-Math.floor((Date.now()-R.p.wait)/1000)):null;
+ return top(`${esc(j.from.w)} → ${esc(j.to.w)}`)+`<main>
+ <div class="card"><div class="row"><b>${esc(fd(j.dep))}</b><span class="sp"></span>${statusChip(j.status)}</div><div class="sm mut">${p.map(esc).join(' → ')} · ${j.places} places · ${DA(j.price)} / place</div>${j.arrivedAt?`<div class="sm">Arrived ${esc(new Date(j.arrivedAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</div>`:''}${p.length>2?`<div class="seg">${p.slice(0,-1).map((x,s)=>`<div><i style="background:${j.places-usedAt(id,s)<1?'#D7D4CC':'var(--g)'}"></i>${j.places-usedAt(id,s)} free</div>`).join('')}</div>`:''}</div>
+ ${w!=null&&j.status!=='completed'?`<div class="ban a row"><div class="sp"><b>Waiting for a late passenger</b><div class="xs">The driver waits 5 minutes.</div></div><span class="timer" id="tmr">${Math.floor(w/60)}:${String(w%60).padStart(2,'0')}</span></div>`:''}
+ <div class="lbl">Passengers (${rs.reduce((t,[,r])=>t+r.seats,0)} places)</div>
+ ${rs.length?rs.map(([rid,r])=>{const pp=ps.filter(([,x])=>x.resId===rid);const rated=Object.values(S.ratings).some(x=>x.by===pid&&x.about===r.passengerId&&x.journeyId===id);return `<div class="card"><div class="row"><div class="av" style="width:36px;height:36px;font-size:13px">${esc(ini(r.passengerId))}</div><div class="sp"><b>${esc(nm(r.passengerId))}</b> <span class="xs mut">${esc(stars(r.passengerId))}</span><div class="xs mut">${esc(p[r.fromIdx])} → ${esc(p[r.toIdx])} · seats ${(r.seatNos||[]).join(', ')} · ${esc(P(r.passengerId).phone)}</div></div>${statusChip(r.status)}</div>
+ <div class="row">${pp.map(([,x])=>`<span class="xs mut">Seat ${x.seatNo}</span>${statusChip(x.status)}`).join(' ')}</div>
+ <div class="xs mut">Paid by card ${DA(r.paid)}${r.total>r.paid?` · ${DA(r.total-r.paid)} ${r.restMode==='card'?'':'in cash to you'}`:''}</div>
+ ${mine&&j.status==='completed'?`<div class="row">${rated?'<span class="chip n">Rated</span>':`<button class="btn o s" data-a="nav" data-v="rate" data-j="${esc(id)}" data-u="${esc(r.passengerId)}">Rate</button>`}<button class="btn gh s" data-a="nav" data-v="report" data-j="${esc(id)}" data-u="${esc(r.passengerId)}">Report</button></div>`:''}
+ ${mine&&j.status==='in_progress'?`<div class="row"><button class="btn gh s" data-a="nav" data-v="report" data-j="${esc(id)}" data-u="${esc(r.passengerId)}">Report</button><button class="btn gh s" style="color:var(--red)" data-a="nav" data-v="sos" data-j="${esc(id)}" data-u="${esc(r.passengerId)}">Emergency</button></div>`:''}</div>`}).join(''):'<div class="empty">No reservation yet.</div>'}
+ ${mine&&live?`<div class="row"><button class="btn o sp" data-a="nav" data-v="scan" data-id="${esc(id)}">${ic('scan')} Scan passport</button><button class="btn gh sp" data-a="wait">Late passenger: wait 5 min</button></div>`:''}
+ ${mine&&j.status==='published'?`<button class="btn" data-a="startj" data-id="${esc(id)}">Start the journey</button>`:''}
+ ${mine&&j.status==='in_progress'?`<button class="btn" data-a="arrive" data-id="${esc(id)}">${ic('flag')} Confirm arrival</button>`:''}
+ ${mine&&j.status==='published'?`<button class="btn ro" data-a="nav" data-v="dcancel" data-id="${esc(id)}">Cancel this journey</button>`:''}
+ </main>`};
+
+V.scan=()=>{const id=R.p.id,j=S.journeys[id];const res=R.p.res;
+ return top('Scan passport')+`<main><div class="card"><b>${esc(j.from.w)} → ${esc(j.to.w)}</b><div class="sm mut">${esc(fd(j.dep))}</div></div>
+ <label class="btn">${ic('scan')} Take a photo of the QR code<input type="file" id="qrf" accept="image/*" capture="environment" hidden></label>
+ <form id="f" class="row"><input id="code" class="sp" placeholder="Or type the 8-character code" autocomplete="off"><button class="btn s" style="min-height:48px">Check</button></form>
+ ${res?`<div class="card" style="border:2px solid ${res.ok?'var(--g)':'var(--red)'}"><b style="color:${res.ok?'var(--g)':'var(--red)'}">${res.ok?'Passenger present':'Passport refused'}</b><div class="sm">${esc(res.msg)}</div><div class="row">${res.checks.map(c=>`<span class="chip ${c[1]?'':'r'}">${c[1]?'✓':'✗'} ${esc(c[0])}</span>`).join('')}</div></div>`:''}
+ <canvas id="cv" hidden></canvas></main>`};
+
+V.dcancel=()=>{const id=R.p.id,j=S.journeys[id],h=hoursTo(j.dep);const pen=h<24?Math.round(.3*j.price*j.places):0;
+ return top('Cancel journey')+`<main><div class="card"><b>${esc(j.from.w)} → ${esc(j.to.w)}</b><div class="sm mut">${esc(fd(j.dep))}</div></div>
+ <div class="ban ${pen?'r':'g'}">${pen?`Departure in ${Math.max(0,Math.floor(h))} h (less than 24 h): you pay a penalty of 30% of the journey price, ${DA(pen)}.`:`Departure in ${Math.floor(h)} h (24 h or more): no penalty.`}</div>
+ <div class="card sm"><b>What happens next</b><div>1. Rayeh looks for an available replacement driver near the start point with enough places.</div><div>2. If one accepts, passengers are notified and keep their reservations.</div><div>3. If none is found, the journey is cancelled and passengers are refunded everything${pen?', plus a 30% coupon':''}.</div></div>
+ <button class="btn r" data-a="dodcancel" data-id="${esc(id)}">Cancel journey${pen?' and pay '+DA(pen):''}</button><button class="btn gh" data-a="back">Keep journey</button></main>`};
+
+V.wallet=()=>{const l=Object.values(S.tx).filter(t=>t.who===pid).sort((a,b)=>b.at-a.at);
+ return top('Wallet',{noback:true})+`<main><div class="hero" style="background:var(--d)"><div class="sm" style="opacity:.75">Next transfer</div><div class="brand" style="font-size:32px;font-weight:700">${DA(balance(pid))}</div></div>
+ <div class="row"><div class="card sp"><div class="xs mut">Card payments</div><b>90% to you</b></div><div class="card sp"><div class="xs mut">Cash payments</div><b>10% as your debt</b></div></div>
+ <div class="lbl">Activity</div>${l.length?`<div class="card">${l.map(t=>`<div class="row"><div class="sp"><b class="sm">${esc(t.note)}</b><div class="xs mut">${esc(new Date(t.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</div></div><b style="color:${t.amount<0?'var(--red)':'var(--g)'}">${t.amount>0?'+':''}${DA(t.amount)}</b></div>`).join('<div class="hr"></div>')}</div>`:'<div class="empty">No movement yet. Earnings are settled when you confirm arrival.</div>'}</main>`};
+
+// ---------- shared ----------
+V.rate=()=>{const{j,u}=R.p;const s=R.p.s||5;return top('Rate')+`<main><div class="card" style="align-items:center;text-align:center"><div class="av" style="width:60px;height:60px">${esc(ini(u))}</div><h3>${esc(nm(u))}</h3>
+ <div class="row" style="justify-content:center">${[1,2,3,4,5].map(n=>`<button class="chipb ${n<=s?'on':''}" data-a="star" data-n="${n}" aria-label="${n} stars" style="${n<=s?'background:var(--a);border-color:var(--a);color:var(--d)':''}">★</button>`).join('')}</div><b>${s} / 5</b></div>
+ <form id="f" class="card"><label class="f">Comment<textarea id="cm" maxlength="400" placeholder="How did it go?"></textarea></label><button class="btn">Submit rating</button></form></main>`};
+
+V.report=()=>{const{j,u}=R.p;return top('Report')+`<main><div class="card"><b>Report ${esc(nm(u))}</b><div class="sm mut">For inappropriate behavior. Reports are recorded as “pending” and verified; 3 verified reports ban a user.</div></div>
+ <form id="f" class="card" style="gap:12px"><label class="f">Reason<select id="rr"><option>Rude or insulting language</option><option>Dangerous driving</option><option>Did not show up</option><option>Harassment</option><option>Other</option></select></label><label class="f">Details<textarea id="rt" maxlength="600"></textarea></label><button class="btn r">Send report</button></form></main>`};
+
+V.sos=()=>{const{j,u}=R.p,J=S.journeys[j];const sent=R.p.sent;
+ return top('<span style="color:var(--red)">Emergency report</span>')+`<main>
+ ${sent?`<div class="ban r"><b>Emergency report sent.</b> The police alert was transmitted with the details below (simulated in this version; no real police service is connected). It will now be verified like any report.</div>`:`<div class="ban r">The report goes to the police immediately with the location, GPS tracking and the details of both users and the journey. If it is verified (serious legal problem), the reported user is banned at once.</div>`}
+ <div class="card sm"><b>Details sent</b><div>Journey: ${esc(J.from.w)} → ${esc(J.to.w)}, ${esc(fd(J.dep))}, status ${esc(J.status)}</div><div>Reported: ${esc(nm(u))} · ${esc(P(u).phone)}</div><div>Reporter: ${esc(nm(pid))} · ${esc(P(pid).phone)}</div><div>Vehicle: ${esc(P(J.driverId).vehicle?.brand)} · ${esc(P(J.driverId).vehicle?.plate)}</div><div>Location / GPS: route ${pts(J).map(esc).join(' → ')} (live GPS is not available in this browser version)</div></div>
+ ${sent?'':`<form id="f" class="card"><label class="f">What is happening?<textarea id="st" maxlength="600"></textarea></label><button class="btn r">${ic('alert')} Send emergency report</button></form>`}
+ <div class="card"><b>Call directly</b><div class="sm">Police: 17 · Gendarmerie: 1055 · Civil protection: 14</div></div></main>`};
+
+V.admin=()=>{const reps=Object.entries(S.reports).sort((a,b)=>b[1].at-a[1].at);const rev=balance('app');
+ return top('Platform admin')+`<main><div class="hero" style="background:var(--d)"><div class="sm" style="opacity:.75">Rayeh revenue (10% commissions + penalties)</div><div class="brand" style="font-size:30px;font-weight:700">${DA(rev)}</div></div>
+ <div class="lbl">Reports to verify</div>${reps.length?reps.map(([id,r])=>`<div class="card" ${r.emergency?'style="border:2px solid var(--red)"':''}><div class="row">${r.emergency?'<span class="chip r">Emergency</span>':''}<b class="sp">${esc(nm(r.by))} → ${esc(nm(r.about))}</b>${statusChip(r.status)}</div><div class="sm">${esc(r.reason)}${r.text?': '+esc(r.text):''}</div><div class="xs mut">${esc(new Date(r.at).toLocaleString('en-GB'))}</div>${r.status==='pending'?`<div class="row"><button class="btn s" data-a="verify" data-id="${esc(id)}">Verify</button><button class="btn o s" data-a="reject" data-id="${esc(id)}">Reject</button></div>`:''}</div>`).join(''):'<div class="empty">No report.</div>'}
+ <div class="lbl">Users</div>${Object.entries(S.profiles).map(([id,p])=>`<div class="card" style="flex-direction:row;align-items:center"><div class="sp"><b>${esc(p.name)}</b><div class="xs mut">${p.role} · NIN ${esc(String(p.nin||'').slice(0,4))}•••• · ${Object.values(S.reports).filter(x=>x.about===id&&x.status==='verified').length} verified reports${p.role==='driver'?' · balance '+DA(balance(id)):''}</div></div>${p.banned?`<button class="btn o s" data-a="unban" data-id="${esc(id)}">Unban</button>`:'<span class="chip">Active</span>'}</div>`).join('')}</main>`};
+
+// ---------- render ----------
+let timerI;
+function render(){
+ clearInterval(timerI);
+ if(!db){return}
+ if(R.v!=='accounts'&&R.v!=='signup'&&R.v!=='admin'&&!me()){R={v:'accounts',p:{}}}
+ const f=V[R.v]||V.accounts;
+ let h;try{h=f()}catch(e){console.error(e);h=top('Rayeh')+`<main><div class="ban r">Something went wrong showing this page.</div><button class="btn" data-a="tab" data-v="${home()}">Home</button></main>`}
+ app.innerHTML=h+(['accounts','signup','admin'].includes(R.v)?'':nav());
+ after();
+}
+function after(){
+ document.querySelectorAll('.qr[data-t]').forEach(el=>{if(window.qrcode){const q=qrcode(0,'M');q.addData('RAYEH:'+el.dataset.t);q.make();el.innerHTML=q.createSvgTag(5,2)}else el.textContent='Code: '+el.dataset.t.slice(0,8).toUpperCase()});
+ const f=document.getElementById('f');if(f)f.addEventListener('submit',e=>{e.preventDefault();SUB[R.v]?.(f)});
+ if(R.v==='publish')pubHints();
+ if(R.v==='scan'){document.getElementById('qrf')?.addEventListener('change',readQR)}
+ if(R.v==='djourney'&&R.p.wait){timerI=setInterval(()=>{const el=document.getElementById('tmr');if(!el)return;const w=Math.max(0,300-Math.floor((Date.now()-R.p.wait)/1000));el.textContent=Math.floor(w/60)+':'+String(w%60).padStart(2,'0');if(!w){clearInterval(timerI);el.textContent='0:00 — you may leave'}},1000)}
+ if(R.v==='journey'){['ji','jk'].forEach(x=>document.getElementById(x)?.addEventListener('change',()=>{const i=+document.getElementById('ji').value,k=+document.getElementById('jk').value;if(k<=i){toast('The drop-off must come after the pick-up.');return}R.p.i=i;R.p.k=k;render()}))}
+}
+const err=m=>{const e=document.getElementById('err');if(e){e.innerHTML=m?`<div class="ban r">${esc(m)}</div>`:'';if(m)e.scrollIntoView({block:'center'})}else if(m)toast(m)};
+const val=id=>(document.getElementById(id)?.value||'').trim();
+
+function pubHints(){const run=()=>{const f=val('pf'),t=val('pt'),stops=['s1','s2','s3'].map(val).filter(Boolean);const p=[f,...stops,t];let d=0;for(let i=1;i<p.length;i++)d+=km(p[i-1],p[i]);const[a,b]=range(d);document.getElementById('hint').textContent=`Route about ${d} km${f===t?' (inside the same wilaya)':''}. Accepted price: ${DA(a)} to ${DA(b)} per place.`};
+ ['pf','pt','s1','s2','s3'].forEach(x=>document.getElementById(x).addEventListener('change',run));run();
+ const rep=document.getElementById('rep'),box=document.getElementById('repdays');
+ const draw=()=>{if(!rep.checked){box.innerHTML='';return}const d0=val('pd');box.innerHTML=Array.from({length:13},(_,x)=>addDays(d0,x+1)).map(d=>`<label class="check" style="padding:8px 10px"><input type="checkbox" class="rd" value="${d}">${esc(fday(d))}</label>`).join('')+'<button type="button" class="btn gh s" id="wk">Select the whole next week</button>';document.getElementById('wk').onclick=()=>box.querySelectorAll('.rd').forEach((c,i)=>c.checked=i<6)};
+ rep.addEventListener('change',draw);document.getElementById('pd').addEventListener('change',draw);draw()}
+
+// ---------- submit handlers ----------
+const SUB={};
+SUB.signup=async()=>{const d=R.p.r==='driver';const name=val('name'),nin=val('nin').replace(/\s/g,''),ph=val('phone').replace(/[\s.-]/g,'');
+ if(name.length<3)return err('Enter your full name.');
+ if(!/^\d{18}$/.test(nin))return err('The national ID card number has 18 digits.');
+ if(!/^(\+213|00213|0)[5-7]\d{8}$/.test(ph))return err('Enter an Algerian mobile number, e.g. 0661 22 45 78.');
+ if(Object.values(S.profiles).some(p=>p.nin===nin&&p.role===R.p.r))return err('An account with this ID number already exists for this role.');
+ const prof={role:R.p.r,name,nin,phone:ph,ownerUid:uid,createdAt:now(),coupons:0,banned:false};
+ if(d){const plate=val('plate'),brand=val('brand'),color=val('color');if(!plate||!brand||!color)return err('Fill in all the vehicle information.');prof.vehicle={plate,type:val('vtype'),brand,color,places:+val('vplaces')};prof.base=val('base')}
+ const id=nid();try{await put('profiles',id,prof);pid=id;ls.set('rayeh.pid',id);hist=[];R={v:d?'dhome':'home',p:{}};S.profiles[id]=prof;render();toast('Welcome to Rayeh!')}catch(e){wErr(e)}};
+
+SUB.home=()=>{const f=val('sf'),t=val('st'),d=val('sd');if(!d)return toast('Choose a date.');R.p={from:f,to:t,date:d};go('results',{from:f,to:t,date:d})};
+
+SUB.publish=async()=>{const m=me();const e={pf:val('pf'),pfa:val('pfa'),pt:val('pt'),pta:val('pta'),s1:val('s1'),s2:val('s2'),s3:val('s3'),pd:val('pd'),ph:val('ph'),pp:val('pp'),pr:val('pr'),rep:document.getElementById('rep').checked};R.p.e=e;
+ const stops=[e.s1,e.s2,e.s3].filter(Boolean);const p=[e.pf,...stops,e.pt];
+ if(new Set(p).size!==p.length&&!(p.length===2&&e.pf===e.pt))return err('A wilaya appears twice on the route. Remove the repeated stop.');
+ if(!e.pd||!e.ph)return err('Choose the date and time of departure.');
+ const dep=e.pd+'T'+e.ph;if(hoursTo(dep)<0.1)return err('The departure must be in the future.');
+ const places=+e.pp;if(places>m.vehicle.places)return err('You cannot offer more places than your vehicle has.');
+ const price=+e.pr.replace(/\s/g,'');if(!price)return err('Enter a price per place.');
+ let d=0;for(let i=1;i<p.length;i++)d+=km(p[i-1],p[i]);const[a,b]=range(d);
+ if(price<a||price>b)return err(`Price rejected: for about ${d} km the price must be between ${DA(a)} and ${DA(b)} per place. Propose another price.`);
+ const dates=[e.pd,...(e.rep?Array.from(document.querySelectorAll('.rd:checked')).map(c=>c.value):[])];
+ const sid=dates.length>1?nid():null;
+ try{for(const dt of dates){await put('journeys',nid(),{driverId:pid,from:{w:e.pf,area:e.pfa},to:{w:e.pt,area:e.pta},stops,dep:dt+'T'+e.ph,places,price,status:'published',seriesId:sid,createdAt:now()})}
+ R.p.e=null;hist=[];go('dhome',{},false);toast(dates.length>1?`Price accepted. ${dates.length} journeys published.`:'Price accepted. Journey published.')}catch(x){wErr(x)}};
+
+SUB.pay=async()=>{const n=val('cn').replace(/\s/g,''),ex=val('ce'),cv=val('cv');
+ if(!/^\d{16}$/.test(n))return err('The card number has 16 digits.');
+ if(!/^(0[1-9]|1[0-2])\/\d\d$/.test(ex))return err('Expiry must look like 08/28.');
+ if(!/^\d{3,4}$/.test(cv))return err('Enter the 3-digit code on the back of the card.');
+ const b=document.getElementById('paybtn');b.disabled=true;b.textContent='Sending authorization request to the bank…';err('');
+ await new Promise(r=>setTimeout(r,1400));
+ const[mm,yy]=ex.split('/').map(Number),d=new Date(now());const expired=2000+yy<d.getFullYear()||(2000+yy===d.getFullYear()&&mm<d.getMonth()+1);
+ if(!luhn(n)||n.endsWith('0000')||expired){b.disabled=false;b.textContent='Retry payment';return err(expired?'Payment failed: this card has expired.':'Payment failed: the bank refused the authorization. No amount was charged. Check the card and try again.')}
+ const d0=R.p.d;try{if(d0.mode==='rest'){const r=S.reservations[d0.resId];await upd('reservations',d0.resId,{paid:r.total,restMode:'card'});notify(S.journeys[r.journeyId].driverId,`${nm(pid)} paid the remaining ${DA(r.total-r.paid)} by card.`);hist=[];go('resdetail',{id:d0.resId},false);toast('Payment accepted.')}else{await book(d0,'card')}}catch(x){b.disabled=false;b.textContent='Retry payment';wErr(x)}};
+
+SUB.rate=async()=>{const{j,u}=R.p;try{await put('ratings',nid(),{by:pid,about:u,journeyId:j,score:R.p.s||5,comment:val('cm'),at:now()});notify(u,`${nm(pid)} rated you ${R.p.s||5}/5.`);back();toast('Thank you for your rating.')}catch(x){wErr(x)}};
+SUB.report=async()=>{const{j,u}=R.p;try{await put('reports',nid(),{by:pid,about:u,journeyId:j,reason:val('rr'),text:val('rt'),emergency:false,status:'pending',at:now()});back();toast('Report recorded with status “pending”.')}catch(x){wErr(x)}};
+SUB.sos=async()=>{const{j,u}=R.p,J=S.journeys[j];try{await put('reports',nid(),{by:pid,about:u,journeyId:j,reason:'Emergency',text:val('st'),emergency:true,status:'pending',at:now(),details:{route:pts(J),dep:J.dep,vehicle:P(J.driverId).vehicle||null,reporterPhone:P(pid).phone,reportedPhone:P(u).phone,sentToPolice:now()}});R.p.sent=true;render()}catch(x){wErr(x)}};
+SUB.scan=f=>{const c=val('code').toLowerCase();if(c.length<6)return toast('Type the code under the QR.');const hit=Object.keys(S.passports).find(t=>t.startsWith(c));check(hit||'x'+c)};
+
+function wErr(e){console.error(e);err('Could not save on this phone. Free some storage and try again.')}
+
+// ---------- business logic ----------
+async function book(d,mode){
+ const ids=[];let first=true;
+ for(const jid of d.jids){const j=S.journeys[jid];const p=pts(j);const i=p.indexOf(d.fromW),k=p.lastIndexOf(d.toW);
+  if(j.status!=='published'||i<0||k<=i||free(j,jid,i,k)<d.n){toast('One journey is no longer available and was skipped.');continue}
+  const taken=takenSeats(jid,i,k),seatNos=[];for(let s=1;s<=j.places&&seatNos.length<d.n;s++)if(!taken.has(s))seatNos.push(s);
+  let total=segPrice(j,i,k)*d.n;if(d.coupon&&first)total=r10(total*.7);
+  const dep=mode==='cash'?0:Math.round(total/2);const rid=nid();
+  await put('reservations',rid,{journeyId:jid,passengerId:pid,seats:d.n,seatNos,fromIdx:i,toIdx:k,total,deposit:dep,paid:dep,status:mode==='cash'?'cash payment':'confirmed',groupId:d.jids.length>1?d.gid:null,restMode:mode==='cash'?'cash':null,createdAt:now(),couponUsed:!!(d.coupon&&first)});
+  for(const s of seatNos)await put('passports',tok(),{resId:rid,journeyId:jid,seatNo:s,status:'generated',at:now()});
+  notify(j.driverId,`New reservation: ${nm(pid)} reserved ${d.n} place(s) on ${p[i]} → ${p[k]}, ${fd(j.dep)}.`);
+  await refill(jid,i,k,d.n);ids.push(rid);first=false}
+ if(d.coupon&&ids.length)await upd('profiles',pid,{coupons:Math.max(0,(me().coupons||1)-1)});
+ if(!ids.length){toast('Nothing could be reserved.');return}
+ hist=[];go('done',{count:ids.length,cash:mode==='cash'},false)}
+
+async function refill(jid,i,k,n){
+ const waiting=resOf(jid).filter(([,r])=>r.awaitRefill&&r.fromIdx<k&&i<r.toIdx).sort((a,b)=>a[1].cancelAt-b[1].cancelAt);
+ let left=n;const j=S.journeys[jid];
+ for(const[rid,r]of waiting){if(r.seats>left)continue;left-=r.seats;
+  await upd('reservations',rid,{awaitRefill:false,refundNote:`Another passenger took your freed place: your deposit of ${DA(r.deposit)} was refunded.`});
+  await tx(j.driverId,-.9*r.deposit,'refill',`Deposit returned: ${nm(r.passengerId)}'s freed place was retaken`);
+  await tx('app',-.1*r.deposit,'refill','Deposit returned after refill');
+  await tx(r.passengerId,r.deposit,'refund','Deposit refund (place retaken)');
+  notify(r.passengerId,`Good news: another passenger took the place you cancelled. Your deposit of ${DA(r.deposit)} is refunded.`)}}
+
+async function cancelRes(id){const r=S.reservations[id],j=S.journeys[r.journeyId],h=hoursTo(j.dep);let note,patch={status:'cancelled',cancelAt:now(),cancelledBy:'passenger'};
+ if(r.status==='cash payment'){note='Cancelled. Nothing was paid, nothing is refunded.'}
+ else if(h>=48){note=`Cancelled 48 h or more before departure: ${DA(r.paid)} refunded.`;if(r.paid)await tx(pid,r.paid,'refund','Full refund (cancellation ≥ 48 h)')}
+ else{const extra=r.paid-r.deposit;note=`Cancelled less than 48 h before departure: the deposit of ${DA(r.deposit)} is kept${extra>0?`, ${DA(extra)} refunded`:''}. It will be returned if someone takes your place.`;
+  await tx(j.driverId,.9*r.deposit,'latecancel',`Late cancellation by ${nm(pid)} (90% of deposit)`);await tx('app',.1*r.deposit,'latecancel','Late cancellation commission');
+  if(extra>0)await tx(pid,extra,'refund','Refund of amount paid after deposit');patch.awaitRefill=r.deposit>0}
+ patch.refundNote=note;await upd('reservations',id,patch);
+ for(const[t,x]of Object.entries(S.passports))if(x.resId===id)await upd('passports',t,{status:'cancelled'});
+ notify(j.driverId,`${nm(pid)} cancelled ${r.seats} place(s) on ${fd(j.dep)}.`);
+ hist=[];go('resdetail',{id},false);toast('Reservation cancelled.')}
+
+async function driverCancel(id){const j=S.journeys[id],h=hoursTo(j.dep),late=h<24;const pen=late?Math.round(.3*j.price*j.places):0;
+ if(pen){await tx(pid,-pen,'penalty','Penalty: journey cancelled less than 24 h before departure');await tx('app',pen,'penalty',`Penalty from ${nm(pid)}`)}
+ const rs=resOf(id).filter(([,r])=>active(r));
+ if(!rs.length){await upd('journeys',id,{status:'cancelled',cancelAt:now()});hist=[];go('dhome',{},false);return toast('Journey cancelled.')}
+ const seats=rs.reduce((t,[,r])=>t+r.seats,0),dep=new Date(j.dep).getTime();
+ const cands=Object.entries(S.profiles).filter(([x,p])=>x!==pid&&p.role==='driver'&&!p.banned&&(p.vehicle?.places||0)>=seats&&p.base&&rawkm(p.base,j.from.w)<=80&&!Object.values(S.journeys).some(o=>o.driverId===x&&['published','in_progress'].includes(o.status)&&Math.abs(new Date(o.dep).getTime()-dep)<6*3600e3)).sort((a,b)=>rawkm(a[1].base,j.from.w)-rawkm(b[1].base,j.from.w)).map(([x])=>x);
+ await upd('journeys',id,{status:'seeking_replacement',repl:{cands,idx:0,late,by:pid,at:now()}});
+ rs.forEach(([,r])=>notify(r.passengerId,`Your driver cancelled the journey ${j.from.w} → ${j.to.w} (${fd(j.dep)}). We are looking for a replacement driver.`));
+ if(!cands.length)await noReplacement(id,late);else notify(cands[0],`Replacement request: ${j.from.w} → ${j.to.w}, ${fd(j.dep)}. Open Journeys to accept or decline.`);
+ hist=[];go('dhome',{},false);toast(cands.length?'Journey cancelled. Looking for a replacement driver.':'Journey cancelled. No replacement available: passengers are refunded.')}
+
+async function noReplacement(id,late){const j=S.journeys[id];await upd('journeys',id,{status:'cancelled',cancelAt:now(),repl:{...j.repl,status:'none'}});
+ for(const[rid,r]of resOf(id).filter(([,r])=>active(r))){
+  await upd('reservations',rid,{status:'cancelled',cancelledBy:'driver',cancelAt:now(),refundNote:`The driver cancelled and no replacement was found: ${DA(r.paid)} refunded${late?' and a 30% coupon added to your account':''}.`});
+  if(r.paid)await tx(r.passengerId,r.paid,'refund','Refund: journey cancelled by driver');
+  for(const[t,x]of Object.entries(S.passports))if(x.resId===rid)await upd('passports',t,{status:'cancelled'});
+  if(late)await upd('profiles',r.passengerId,{coupons:(P(r.passengerId).coupons||0)+1});
+  notify(r.passengerId,`No replacement driver was found for ${j.from.w} → ${j.to.w}. The journey is cancelled; you are refunded ${DA(r.paid)}${late?' and receive a 30% coupon for your next trip':''}.`)}}
+
+async function check(t){const x=S.passports[t],id=R.p.id,checks=[];
+ checks.push(['Passport exists',!!x]);
+ const okJ=!!x&&x.journeyId===id;checks.push(['Belongs to this journey',okJ]);
+ const r=x&&S.reservations[x.resId];const okR=okJ&&active(r);checks.push(['Valid reservation',okR]);
+ const okU=okR&&x.status==='generated';checks.push(['Not already used',okU]);
+ let msg;if(okU){await upd('passports',t,{status:'present',scannedAt:now()});msg=`${nm(r.passengerId)} · seat ${x.seatNo} · ${pts(S.journeys[id])[r.fromIdx]} → ${pts(S.journeys[id])[r.toIdx]}. Passport set to “present”.${r.total>r.paid&&r.restMode!=='card'?' Collect '+DA(r.total-r.paid)+' in cash.':''}`}
+ else msg=!x?'No passport matches this code.':!okJ?'This passport is for another journey.':!okR?'The reservation is cancelled.':'This passport was already scanned.';
+ R.p.res={ok:okU,msg,checks};render()}
+
+function readQR(e){const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.getElementById('cv'),s=Math.min(1,1200/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height);const q=window.jsQR?jsQR(d.data,c.width,c.height):null;URL.revokeObjectURL(img.src);if(!q){toast('No QR code found in the photo. Try again closer, or type the code.');return}const t=q.data.replace(/^RAYEH:/,'');check(t)};img.src=URL.createObjectURL(f)}
+
+async function arrive(id){const j=S.journeys[id];
+ for(const[rid,r]of resOf(id).filter(([,r])=>active(r))){const card=r.paid,cash=r.total-r.paid;
+  await tx(j.driverId,.9*card-.1*cash,'trip',`${nm(r.passengerId)}: 90% of ${DA(card)} card${cash?` − 10% of ${DA(cash)} cash`:''}`);
+  await tx('app',.1*(card+cash),'commission',`Commission ${j.from.w} → ${j.to.w}`)}
+ for(const[t,x]of Object.entries(S.passports))if(x.journeyId===id&&x.status!=='cancelled')await upd('passports',t,{status:'completed'});
+ await upd('journeys',id,{status:'completed',arrivedAt:now()});
+ resOf(id).filter(([,r])=>active(r)).forEach(([,r])=>notify(r.passengerId,`You have arrived: ${j.from.w} → ${j.to.w} is completed. You can now rate your driver.`));
+ toast('Arrival confirmed. Journey completed and earnings settled.')}
+
+async function verifyReport(id,ok){const r=S.reports[id];await upd('reports',id,{status:ok?'verified':'rejected',checkedAt:now()});
+ if(ok){const n=Object.entries(S.reports).filter(([x,o])=>o.about===r.about&&(x===id||o.status==='verified')).length;
+  if(r.emergency||n>=3){await upd('profiles',r.about,{banned:true,bannedAt:now()});toast(`${nm(r.about)} is now banned.`)}else toast(`Verified. ${nm(r.about)} has ${n} verified report(s).`)}
+ notify(r.by,`Your report about ${nm(r.about)} was ${ok?'verified':'rejected'}.`)}
+
+// ---------- clicks ----------
+const A={
+ back:()=>{if(hist.length)history.back();else back()},tab:el=>{hist=[];go(el.dataset.v,{},false)},
+ nav:el=>go(el.dataset.v,{id:el.dataset.id,i:el.dataset.i!=null?+el.dataset.i:undefined,k:el.dataset.k!=null?+el.dataset.k:undefined,j:el.dataset.j,u:el.dataset.u}),
+ login:el=>{const p=S.profiles[el.dataset.id];if(p.banned)return toast('This account is banned: it can no longer log in.');pid=el.dataset.id;ls.set('rayeh.pid',pid);hist=[];go(home(),{},false)},
+ logout:()=>{pid=null;ls.set('rayeh.pid',null);hist=[];go('accounts',{},false)},
+ signup:el=>go('signup',{r:el.dataset.r}),
+ swap:()=>{const a=document.getElementById('sf'),b=document.getElementById('st'),t=a.value;a.value=b.value;b.value=t},
+ rtab:el=>{R.p.tab=el.dataset.t;render()},ttab:el=>{R.p.tab=el.dataset.t;render()},
+ toreserve:()=>go('reserve',{id:R.p.id,i:R.p.i??0,k:R.p.k??pts(S.journeys[R.p.id]).length-1,n:1}),
+ rebook:el=>go('reserve',{id:el.dataset.id,i:+el.dataset.i,k:+el.dataset.k,n:+el.dataset.n}),
+ setn:el=>{const keep=[...document.querySelectorAll('.rec:checked')].map(c=>c.value);R.p.n=+el.dataset.n;render();keep.forEach(v=>{const c=document.querySelector(`.rec[value="${CSS.escape(v)}"]`);if(c)c.checked=true})},
+ week:()=>{const j=S.journeys[R.p.id],t0=new Date(j.dep).getTime();document.querySelectorAll('.rec').forEach(c=>{c.checked=new Date(S.journeys[c.value].dep).getTime()-t0<7*864e5})},
+ nonerec:()=>document.querySelectorAll('.rec').forEach(c=>c.checked=false),
+ topay:()=>{const{id,i,k}=R.p,j=S.journeys[id],p=pts(j),n=R.p.n||1;const jids=[id,...[...document.querySelectorAll('.rec:checked')].map(c=>c.value)];const coupon=!!document.getElementById('coupon')?.checked;const mode=document.querySelector('input[name=pm]:checked').value;
+  const d={jids,fromW:p[i],toW:p[k],n,coupon,gid:nid()};
+  if(mode==='cash'){if(jids.length>1)return toast('Cash payment applies to a single journey departing in less than 15 minutes.');return book(d,'cash').catch(wErr)}
+  let amt=0;jids.forEach((x,z)=>{const o=S.journeys[x],q=pts(o);let t=segPrice(o,q.indexOf(p[i]),q.lastIndexOf(p[k]))*n;if(coupon&&z===0)t=r10(t*.7);amt+=Math.round(t/2)});
+  d.amount=amt;d.count=jids.length;go('pay',{d})},
+ payrest:el=>{const r=S.reservations[el.dataset.id];go('pay',{d:{mode:'rest',resId:el.dataset.id,amount:r.total-r.paid,count:1}})},
+ restcash:async()=>{const id=R.p.d.resId;try{await upd('reservations',id,{restMode:'cash'});hist=[];go('resdetail',{id},false);toast('Noted: you will pay the rest in cash to the driver.')}catch(x){wErr(x)}},
+ docancel:el=>cancelRes(el.dataset.id).catch(wErr),
+ dodcancel:el=>driverCancel(el.dataset.id).catch(wErr),
+ accept:async el=>{const id=el.dataset.id,j=S.journeys[id];try{await upd('journeys',id,{driverId:pid,status:'published',repl:{...j.repl,status:'accepted',by2:pid}});resOf(id).filter(([,r])=>active(r)).forEach(([,r])=>notify(r.passengerId,`Replacement driver found: ${nm(pid)} will drive ${j.from.w} → ${j.to.w} (${fd(j.dep)}). Your reservation and passports are kept.`));notify(j.repl.by,`${nm(pid)} accepted to replace you on ${j.from.w} → ${j.to.w}.`);toast('You are now the driver of this journey.')}catch(x){wErr(x)}},
+ decline:async el=>{const id=el.dataset.id,j=S.journeys[id],nx=j.repl.idx+1;try{if(nx>=j.repl.cands.length){await upd('journeys',id,{repl:{...j.repl,idx:nx}});await noReplacement(id,j.repl.late)}else{await upd('journeys',id,{repl:{...j.repl,idx:nx}});notify(j.repl.cands[nx],`Replacement request: ${j.from.w} → ${j.to.w}, ${fd(j.dep)}. Open Journeys to accept or decline.`)}toast('Declined.')}catch(x){wErr(x)}},
+ startj:el=>upd('journeys',el.dataset.id,{status:'in_progress',startedAt:now()}).then(()=>toast('Journey started. Scan passengers as they board.')).catch(wErr),
+ arrive:el=>arrive(el.dataset.id).catch(wErr),
+ wait:()=>{R.p.wait=Date.now();render()},
+ star:el=>{const c=val('cm');R.p.s=+el.dataset.n;render();document.getElementById('cm').value=c},
+ readall:async()=>{for(const[id,n]of Object.entries(S.notifs))if(n.to===pid&&!n.read)await upd('notifs',id,{read:true})},
+ clk:el=>{const h=+el.dataset.h;off=h?off+h:0;ls.set('rayeh.off',String(off));render()},
+ verify:el=>verifyReport(el.dataset.id,true).catch(wErr),reject:el=>verifyReport(el.dataset.id,false).catch(wErr),
+ reset:()=>{if(R.p.sure){try{localStorage.removeItem('rayeh.db.v1')}catch(e){}pid=null;ls.set('rayeh.pid',null);location.reload()}else{R.p.sure=1;toast('Tap again to erase every account, journey and reservation on this phone.')}},
+ unban:el=>upd('profiles',el.dataset.id,{banned:false}).then(()=>toast('User unbanned.')).catch(wErr),
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el)}});
+
+// ---------- boot (local storage on the phone) ----------
+function localDB(){const KEY='rayeh.db.v1';let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){st={}}
+ const subs=[];let q=null;
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){throw{code:'quota_exceeded'}}};
+ const emit=s=>{const pre=s.c+'/';const docs=Object.keys(st).filter(p=>p.startsWith(pre)&&p.indexOf('/',pre.length)<0).map(p=>{const d=st[p];return{id:p.slice(pre.length),exists:true,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}}});s.cb({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]})};
+ const fire=()=>{if(q)return;q=setTimeout(()=>{q=null;subs.forEach(emit)},0)};
+ const clone=d=>JSON.parse(JSON.stringify(d));
+ return{collection:c=>({onSnapshot:cb=>{const s={c,cb};subs.push(s);setTimeout(()=>emit(s),0);return()=>{const k=subs.indexOf(s);if(k>-1)subs.splice(k,1)}}}),
+  doc:p=>({set:async d=>{st[p]=clone(d);save();fire()},update:async d=>{if(!st[p])throw{code:'invalid_argument'};st[p]={...st[p],...clone(d)};save();fire()},get:async()=>({exists:!!st[p],data:()=>st[p]})}),
+  empty:()=>!Object.keys(st).length}}
+function seed(){const t=today(),dd=n=>addDays(t,n);const at=Date.now();
+ const pr=(id,o)=>db.doc('profiles/'+id).set({ownerUid:'demo',demo:true,createdAt:at,coupons:0,banned:false,...o});
+ pr('demo-karim',{role:'driver',name:'Karim Meziane',nin:'109988123456784471',phone:'0770119032',base:'Constantine',vehicle:{plate:'01234-119-25',type:'Sedan',brand:'Renault Symbol',color:'Grey',places:4}});
+ pr('demo-sofiane',{role:'driver',name:'Sofiane Lahmar',nin:'109977123456781234',phone:'0661554433',base:'Constantine',vehicle:{plate:'05521-118-25',type:'Sedan',brand:'Hyundai Accent',color:'White',places:4}});
+ pr('demo-yacine',{role:'driver',name:'Yacine Bouzid',nin:'109966123456785678',phone:'0555887766',base:'Mila',vehicle:{plate:'03310-121-43',type:'Minivan',brand:'Dacia Lodgy',color:'Black',places:6}});
+ pr('demo-nadia',{role:'passenger',name:'Nadia Rahmani',nin:'109955123456789012',phone:'0662334455'});
+ const J=(id,o)=>db.doc('journeys/'+id).set({status:'published',seriesId:null,stops:[],createdAt:at,...o});
+ const CA={from:{w:'Constantine',area:'Ali Mendjeli'},to:{w:'Alger',area:'Ben Aknoun'},stops:['Sétif','Bordj Bou Arréridj'],places:4,price:2400,driverId:'demo-karim',seriesId:'demo-s1'};
+ [1,2,3,4,5].forEach(n=>J('demo-j'+n,{...CA,dep:dd(n)+'T07:00'}));
+ J('demo-j6',{driverId:'demo-sofiane',from:{w:'Constantine',area:'Centre-ville'},to:{w:'Alger',area:'Hydra'},dep:dd(1)+'T09:30',places:4,price:2200});
+ J('demo-j7',{driverId:'demo-sofiane',from:{w:'Constantine',area:'Gare routière'},to:{w:'Annaba',area:'Centre'},dep:dd(1)+'T08:00',places:4,price:900});
+ J('demo-j8',{driverId:'demo-yacine',from:{w:'Constantine',area:'Zouaghi'},to:{w:'Batna',area:'Centre'},dep:dd(2)+'T07:30',places:6,price:600});
+ J('demo-j9',{driverId:'demo-sofiane',from:{w:'Alger',area:'Bab Ezzouar'},to:{w:'Oran',area:'Centre'},stops:['Chlef'],dep:dd(3)+'T08:00',places:4,price:2000});
+ J('demo-j10',{driverId:'demo-yacine',from:{w:'Mila',area:'Centre'},to:{w:'Sétif',area:'El Eulma'},dep:dd(1)+'T10:00',places:6,price:600});
+ const soon=new Date(Date.now()+12*60e3);const hh=String(soon.getHours()).padStart(2,'0')+':'+String(soon.getMinutes()).padStart(2,'0');
+ J('demo-j11',{driverId:'demo-yacine',from:{w:'Constantine',area:'Ali Mendjeli'},to:{w:'Constantine',area:'Centre-ville'},dep:(soon.getDate()===new Date().getDate()?t:dd(1))+'T'+hh,places:6,price:150});
+}
+(()=>{
+ db=localDB();uid='local';isAdmin=true;
+ if(db.empty())seed();
+ let timer;const sched=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(loadedCols.size<COLS.length)return;if(!FORMS.has(R.v))render();else{const n=document.querySelector('nav.bn');if(n)n.outerHTML=nav()}},60)};
+ COLS.forEach(c=>db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S[c]=o;loadedCols.add(c);
+  if(loadedCols.size===COLS.length&&app.querySelector('.splash')){setTimeout(()=>{if(pid&&S.profiles[pid]&&!S.profiles[pid].banned)R={v:home(),p:{}};render()},700);return}
+  sched()}));
+ window.addEventListener('popstate',()=>{if(hist.length)back()});
+})();
+}
+</script>
+</body></html>

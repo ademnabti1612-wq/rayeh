@@ -1,0 +1,6 @@
+{
+  "appId": "com.rayeh.app",
+  "appName": "Rayeh",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0F7B62" }
+}
